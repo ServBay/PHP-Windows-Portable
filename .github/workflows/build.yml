@@ -185,6 +185,13 @@ jobs:
             echo "Filtered out imap (built-in for PHP < 8.4)"
           fi
 
+          # On Windows ARM64, upstream php-sdk/deps/vs17/arm64 does not yet publish
+          # prebuilt imagemagick / libmemcached / c-client / libyaml dependency archives.
+          if [ "${{ github.event.inputs.arch }}" == "arm64" ] && [ -z "$CUSTOM_JSON" ]; then
+            EXTENSIONS_JSON=$(echo "$EXTENSIONS_JSON" | jq '[.[] | select(.name != "imagick" and .name != "memcached" and .name != "imap" and .name != "yaml")]')
+            echo "Filtered out arm64 missing-upstream-dep extensions: imagick, memcached, imap, yaml"
+          fi
+
           # 输出为单行 JSON
           EXTENSIONS_JSON_SINGLE=$(echo "$EXTENSIONS_JSON" | jq -c .)
           echo "extensions-json=$EXTENSIONS_JSON_SINGLE" >> $GITHUB_OUTPUT
