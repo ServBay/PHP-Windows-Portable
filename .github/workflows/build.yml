@@ -43,6 +43,7 @@ on:
         type: choice
         options:
           - x64
+          - arm64
           - x86
         default: 'x64'
 
@@ -196,7 +197,7 @@ jobs:
     needs: prepare
     # 8.6/master build with the vs18 toolset (MSVC 14.50+), available only on the
     # newer image; older/stable versions stay on windows-2022.
-    runs-on: ${{ (contains(needs.prepare.outputs.php-version, '8.6') || contains(needs.prepare.outputs.php-version, 'master')) && 'windows-2025-vs2026' || 'windows-2022' }}
+    runs-on: ${{ github.event.inputs.arch == 'arm64' && 'windows-11-arm' || ((contains(needs.prepare.outputs.php-version, '8.6') || contains(needs.prepare.outputs.php-version, 'master')) && 'windows-2025-vs2026' || 'windows-2022') }}
     steps:
       - name: Build PHP
         uses: ServBay/php-windows-builder/php@master
@@ -280,7 +281,7 @@ jobs:
   build-extensions:
     if: github.event.inputs.build_extensions == 'true'
     needs: [prepare, build-php]
-    runs-on: ${{ (contains(needs.prepare.outputs.php-version, '8.6') || contains(needs.prepare.outputs.php-version, 'master')) && 'windows-2025-vs2026' || 'windows-2022' }}
+    runs-on: ${{ github.event.inputs.arch == 'arm64' && 'windows-11-arm' || ((contains(needs.prepare.outputs.php-version, '8.6') || contains(needs.prepare.outputs.php-version, 'master')) && 'windows-2025-vs2026' || 'windows-2022') }}
     strategy:
       fail-fast: false
       matrix:
@@ -338,7 +339,7 @@ jobs:
   package-php-complete:
     if: github.event.inputs.build_extensions == 'true'
     needs: [prepare, build-php, build-extensions]
-    runs-on: windows-2022
+    runs-on: ${{ github.event.inputs.arch == 'arm64' && 'windows-11-arm' || 'windows-2022' }}
     steps:
       - name: Download PHP Release Package
         uses: actions/download-artifact@v4
