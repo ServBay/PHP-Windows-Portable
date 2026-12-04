@@ -18,8 +18,8 @@ import zipfile
 _DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)", re.I)
 _CORE = re.compile(
     r"php-(?:(?P<role>devel-pack|debug-pack|test-pack)-)?(?P<version>.+?)-"
-    r"(?P<nts>nts-)?Win32-(?P<toolset>(?:vs|vc)\d+)-(?P<arch>x64|x86)\.zip", re.I)
-_MODULE = re.compile(r"php_.+-(?P<thread>nts|ts)-(?:vs|vc)\d+-(?P<arch>x86_64|x64|x86)\.zip", re.I)
+    r"(?P<nts>nts-)?Win32-(?P<toolset>(?:vs|vc)\d+)-(?P<arch>x64|arm64|x86)\.zip", re.I)
+_MODULE = re.compile(r"php_.+-(?P<thread>nts|ts)-(?:vs|vc)\d+-(?P<arch>x86_64|x64|arm64|x86)\.zip", re.I)
 _RECEIPT_SCHEMA = "servbay.php-extension-consumed-core.v1"
 _CONTEXT_KEYS = {
     "producer", "display_version", "source_ref", "build_version", "build_branch",
@@ -95,7 +95,7 @@ def _validate_inputs(context, selected):
     _relative_path(context["display_version"])
     if "/" in context["display_version"]:
         raise ValueError("display_version must fit the producer artifact name")
-    if context["arch"] not in ("x64", "x86") or context["thread_safe"] not in ("nts", "ts"):
+    if context["arch"] not in ("x64", "arm64", "x86") or context["thread_safe"] not in ("nts", "ts"):
         raise ValueError("Unsupported producer architecture or thread_safe value")
     for key in ("core_runtime_filename", "core_devel_filename"):
         if "/" in _relative_path(context[key]):
@@ -243,7 +243,7 @@ def _validate_consumption_receipt(value, selected, context, runtime, devel, outp
         raise ValueError("Consumption receipt PHP series does not match the producer build")
     if request["arch"] != context["arch"] or request["ts"] != context["thread_safe"]:
         raise ValueError("Consumption receipt architecture/thread does not match the build context")
-    if request["arch_canonical"] != {"x64": "x86_64", "x86": "x86"}[context["arch"]]:
+    if request["arch_canonical"] != {"x64": "x86_64", "arm64": "arm64", "x86": "x86"}[context["arch"]]:
         raise ValueError("Consumption receipt canonical architecture is wrong")
     toolset = _core_identity(context["core_runtime_filename"])["toolset"]
     if request["vs_version"] != toolset:
