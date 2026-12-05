@@ -186,15 +186,16 @@ jobs:
           fi
 
 
-          # 输出为单行 JSON
-          EXTENSIONS_JSON_SINGLE=$(echo "$EXTENSIONS_JSON" | jq -c .)
-          echo "extensions-json=$EXTENSIONS_JSON_SINGLE" >> $GITHUB_OUTPUT
-
           if [ "${{ github.event.inputs.arch }}" = "arm64" ]; then
             # Official ImageMagick ARM64 SDK uses 64-bit ChannelMask (requires C++ compiler, incompatible with C php-imagick);
             # memcached, yaml, and imap remain enabled on ARM64 via ServBay arm64-deps.
             EXTENSIONS_JSON=$(echo "$EXTENSIONS_JSON" | jq -c '[.[] | select(.name != "imagick")]')
           fi
+
+          # 输出为单行 JSON
+          EXTENSIONS_JSON_SINGLE=$(echo "$EXTENSIONS_JSON" | jq -c .)
+          echo "extensions-json=$EXTENSIONS_JSON_SINGLE" >> $GITHUB_OUTPUT
+
           echo "Extensions to build:"
           echo "$EXTENSIONS_JSON" | jq -r '.[].name'
 
